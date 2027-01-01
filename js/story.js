@@ -4,7 +4,9 @@
   const $ = (id) => document.getElementById(id);
   const press = (box, value) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === String(value))));
 
+  Sound.mount($('sound'));
   Mosaic.mount($('mosaic'));
+  $('mosaic').addEventListener('pointermove', () => Sound.cue('tile', 0.16));
 
   // ------------------------------------------------------ 1. who lies?
   // Draw.bust ids: 0 Belisarius, 1 Narses, 2 you.
@@ -36,6 +38,7 @@
     $('worldsFig').innerHTML =
       world(0, 'R', 'Belisarius lies. He gave you two different orders.') +
       world(1, 'A', 'Narses lies. He was told to attack, like you.');
+    Sound.cue('reveal');
     $('worlds').hidden = false;
     $('worldsTitle').focus({ preventScroll: true });
     $('worlds').scrollIntoView({ block: 'start' });
@@ -92,13 +95,16 @@
       return `<i class="${state} ${id === planId() ? 'now' : ''}"></i>`;
     });
     $('tally').innerHTML = `${tried.size} of ${total} possible plans tried, ${wins} worked<div class="plans" aria-hidden="true">${squares.join('')}</div>`;
+    return run.ok;
   }
 
   const choose = (e, apply) => {
     const b = e.target.closest('button');
     if (!b) return;
     apply(b.dataset.v, b);
-    playTraitor();
+    const held = playTraitor();
+    if (!held) Sound.cue('ruin');
+    else if (b.closest('#orders')) Sound.cue(b.dataset.v === 'A' ? 'attack' : 'retreat');
   };
   $('tN').addEventListener('click', (e) => choose(e, (v) => { game.n = +v; game.choice = {}; }));
   $('tRole').addEventListener('click', (e) => choose(e, (v) => { game.role = +v; game.choice = {}; }));
