@@ -1,717 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Byzantine Generals Problem Simulation</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #f5f5f5;
-        }
-        
-        h1, h2, h3 {
-            color: #333;
-        }
-        
-        .container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-        
-        .config-panel, .simulation-panel, .results-panel {
-            background-color: white;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        
-        .config-panel {
-            flex: 1;
-            min-width: 300px;
-        }
-        
-        .simulation-panel {
-            flex: 2;
-            min-width: 500px;
-        }
-        
-        .results-panel {
-            flex: 1;
-            min-width: 300px;
-        }
-        
-        .form-group {
-            margin-bottom: 15px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        
-        input, select, button {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-        
-        button {
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 10px;
-        }
-        
-        button:hover {
-            background-color: #45a049;
-        }
-        
-        .general {
-            display: inline-block;
-            width: 80px;
-            height: 80px;
-            margin: 10px;
-            border-radius: 50%;
-            text-align: center;
-            line-height: 80px;
-            color: white;
-            font-weight: bold;
-            position: relative;
-        }
-        
-        .commander {
-            background-color: #3498db;
-        }
-        
-        .loyal {
-            background-color: #2ecc71;
-        }
-        
-        .traitor {
-            background-color: #e74c3c;
-        }
-        
-        .message {
-            position: absolute;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            background-color: #f39c12;
-            color: white;
-            line-height: 30px;
-            font-size: 12px;
-            animation: pulse 1.5s infinite;
-        }
-        
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
-        
-        .log-container {
-            height: 300px;
-            overflow-y: auto;
-            border: 1px solid #ddd;
-            padding: 10px;
-            background-color: #f9f9f9;
-            margin-top: 20px;
-        }
-        
-        .log-entry {
-            margin-bottom: 5px;
-            padding: 5px;
-            border-left: 3px solid #3498db;
-        }
-        
-        .success {
-            color: #2ecc71;
-            font-weight: bold;
-        }
-        
-        .failure {
-            color: #e74c3c;
-            font-weight: bold;
-        }
-        
-        .round-indicator {
-            font-weight: bold;
-            margin: 10px 0;
-            text-align: center;
-            background-color: #3498db;
-            color: white;
-            padding: 5px;
-            border-radius: 4px;
-        }
-        
-        .message-path {
-            stroke: #f39c12;
-            stroke-width: 2;
-            fill: none;
-            stroke-dasharray: 5,5;
-            animation: dash 2s linear infinite;
-        }
-        
-        @keyframes dash {
-            to {
-                stroke-dashoffset: -10;
-            }
-        }
-        
-        .simulation-area {
-            position: relative;
-            height: 400px;
-            border: 1px solid #ddd;
-            background-color: #f9f9f9;
-            margin-top: 20px;
-        }
-        
-        .general-container {
-            position: absolute;
-        }
-    </style>
+<meta charset="utf-8">
+<title>Byzantine Generals Problem</title>
+<meta name="claude:search" content="An interactive explainer and simulator of the Byzantine Generals Problem in distributed consensus. Judge conflicting messages, play the traitor, then run oral and signed message protocols in a war room with 3 to 10 generals. Drawn like a Byzantine gold mosaic.">
+<meta name="description" content="Play both sides of the Byzantine Generals Problem: be lied to, be the traitor, then command a full simulation of oral and signed message consensus.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4a1030">
+<meta property="og:title" content="One of these generals is lying to you">
+<meta property="og:description" content="An interactive guide to the Byzantine Generals Problem. Be lied to, be the traitor, then run the war.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://akadirsanli.github.io/Byzantine-Generals-Problem-Simulation/">
+<meta property="og:image" content="https://akadirsanli.github.io/Byzantine-Generals-Problem-Simulation/assets/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Ccircle r='12' fill='%234a1030'/%3E%3Cpath d='M0-9a9 9 0 0 0 0 18z' fill='%23e6ae2c'/%3E%3Cpath d='M0-9a9 9 0 0 1 0 18z' fill='%23c92a1a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <h1>Byzantine Generals Problem Simulation</h1>
-    
-    <div class="container">
-        <div class="config-panel">
-            <h2>Configuration</h2>
-            
-            <div class="form-group">
-                <label for="numGenerals">Number of Generals:</label>
-                <input type="number" id="numGenerals" min="3" max="10" value="4">
-            </div>
-            
-            <div class="form-group">
-                <label for="numTraitors">Number of Traitors:</label>
-                <input type="number" id="numTraitors" min="1" max="3" value="1">
-            </div>
-            
-            <div class="form-group">
-                <label for="messageType">Message Type:</label>
-                <select id="messageType">
-                    <option value="oral">Oral Messages</option>
-                    <option value="signed">Signed Messages</option>
-                </select>
-            </div>
-            
-            <div class="form-group">
-                <label for="commanderOrder">Commander's Order:</label>
-                <select id="commanderOrder">
-                    <option value="ATTACK">ATTACK</option>
-                    <option value="RETREAT">RETREAT</option>
-                </select>
-            </div>
-            
-            <button id="setupSimulation">Setup Simulation</button>
-            <button id="runSimulation">Run Simulation</button>
-            <button id="resetSimulation">Reset Simulation</button>
-        </div>
-        
-        <div class="simulation-panel">
-            <h2>Simulation</h2>
-            <div id="roundIndicator" class="round-indicator">Setup Complete</div>
-            <div class="simulation-area" id="simulationArea">
-                <!-- Generals and messages will be dynamically added here -->
-            </div>
-        </div>
-        
-        <div class="results-panel">
-            <h2>Results</h2>
-            <div id="consensusResult"></div>
-            <div class="log-container" id="logContainer">
-                <!-- Log entries will be added here -->
-            </div>
-        </div>
+<header class="hero">
+  <div class="wrap">
+    <h1>One of these generals is lying to you</h1>
+    <div>
+      <p>Your armies surround a city. Attack together and it falls. Attack alone and you die. The only way to agree is by messenger, and at least one general wants you to fail.</p>
+      <p class="links"><a class="btn" href="#siege">Take your post</a><a href="#war-room">Skip to the simulator</a></p>
     </div>
+  </div>
+  <canvas id="mosaic" role="img" aria-label="Gold mosaic of Byzantine generals standing shoulder to shoulder before the city walls"></canvas>
+</header>
 
-    <script>
-        class ByzantineGeneralsSimulation {
-            constructor() {
-                this.generals = [];
-                this.traitors = [];
-                this.round = 0;
-                this.messageType = 'oral';
-                this.commanderOrder = 'ATTACK';
-                this.logEntries = [];
-                this.isRunning = false;
-                
-                this.setupEventListeners();
-            }
-            
-            setupEventListeners() {
-                document.getElementById('setupSimulation').addEventListener('click', () => this.setupSimulation());
-                document.getElementById('runSimulation').addEventListener('click', () => this.runSimulation());
-                document.getElementById('resetSimulation').addEventListener('click', () => this.resetSimulation());
-            }
-            
-            setupSimulation() {
-                this.resetSimulation();
-                
-                const numGenerals = parseInt(document.getElementById('numGenerals').value);
-                const numTraitors = parseInt(document.getElementById('numTraitors').value);
-                this.messageType = document.getElementById('messageType').value;
-                this.commanderOrder = document.getElementById('commanderOrder').value;
-                
-                if (numTraitors >= numGenerals) {
-                    alert('Number of traitors must be less than total generals!');
-                    return;
-                }
-                
-                if (this.messageType === 'oral' && numGenerals <= 3 * numTraitors) {
-                    alert('For oral messages, n > 3m is required for consensus!');
-                    return;
-                }
-                
-                this.createGenerals(numGenerals, numTraitors);
-                this.renderGenerals();
-                this.addLogEntry('Simulation setup complete with ' + numGenerals + ' generals, ' + numTraitors + ' traitors.');
-                this.updateRoundIndicator('Setup Complete');
-            }
-            
-            createGenerals(totalGenerals, numTraitors) {
-                this.generals = [];
-                this.traitors = [];
-                
-                for (let i = 0; i < totalGenerals; i++) {
-                    this.generals.push({
-                        id: i,
-                        isCommander: i === 0,
-                        isLoyal: true,
-                        receivedOrders: [],
-                        finalDecision: null
-                    });
-                }
-                
-                for (let i = 0; i < numTraitors; i++) {
-                    let traitorIndex;
-                    do {
-                        traitorIndex = Math.floor(Math.random() * totalGenerals);
-                    } while (traitorIndex === 0 || this.generals[traitorIndex].isLoyal === false);
-                    
-                    this.generals[traitorIndex].isLoyal = false;
-                    this.traitors.push(traitorIndex);
-                }
-                
-                this.addLogEntry('Traitors assigned: ' + this.traitors.map(t => 'General ' + t).join(', '));
-            }
-            
-            renderGenerals() {
-                const simulationArea = document.getElementById('simulationArea');
-                simulationArea.innerHTML = '';
-                
-                const centerX = simulationArea.offsetWidth / 2;
-                const centerY = simulationArea.offsetHeight / 2;
-                const radius = Math.min(centerX, centerY) * 0.7;
-                
-                this.generals.forEach((general, index) => {
-                    const angle = (2 * Math.PI * index) / this.generals.length;
-                    const x = centerX + radius * Math.cos(angle);
-                    const y = centerY + radius * Math.sin(angle);
-                    
-                    const generalContainer = document.createElement('div');
-                    generalContainer.className = 'general-container';
-                    generalContainer.style.left = (x - 40) + 'px';
-                    generalContainer.style.top = (y - 40) + 'px';
-                    
-                    const generalElement = document.createElement('div');
-                    generalElement.className = 'general';
-                    generalElement.id = 'general-' + general.id;
-                    
-                    if (general.isCommander) {
-                        generalElement.classList.add('commander');
-                        generalElement.textContent = 'C';
-                    } else if (general.isLoyal) {
-                        generalElement.classList.add('loyal');
-                        generalElement.textContent = 'G' + general.id;
-                    } else {
-                        generalElement.classList.add('traitor');
-                        generalElement.textContent = 'G' + general.id;
-                    }
-                    
-                    generalContainer.appendChild(generalElement);
-                    simulationArea.appendChild(generalContainer);
-                });
-            }
-            
-            runSimulation() {
-                if (this.generals.length === 0) {
-                    alert('Please setup the simulation first!');
-                    return;
-                }
-                
-                if (this.isRunning) return;
-                
-                this.isRunning = true;
-                this.round = 0;
-                this.addLogEntry('Starting simulation with ' + this.messageType + ' messages');
-                
-                if (this.messageType === 'oral') {
-                    this.simulateOralMessages();
-                } else {
-                    this.simulateSignedMessages();
-                }
-            }
-            
-            simulateOralMessages() {
-                this.round++;
-                this.updateRoundIndicator('Round ' + this.round + ': Commander sending orders');
-                
-                const commander = this.generals[0];
-                
-                setTimeout(() => {
-                    this.generals.forEach((general, index) => {
-                        if (index === 0) return;
-                        
-                        let order = this.commanderOrder;
-                        
-                        if (!commander.isLoyal) {
-                            order = Math.random() > 0.5 ? 'ATTACK' : 'RETREAT';
-                        }
-                        
-                        this.sendMessage(0, index, order, () => {
-                            general.receivedOrders.push({
-                                from: 0,
-                                order: order,
-                                round: this.round
-                            });
-                        });
-                    });
-                    
-                    setTimeout(() => {
-                        this.round++;
-                        this.updateRoundIndicator('Round ' + this.round + ': Lieutenants exchanging orders');
-                        
-                        let messagesSent = 0;
-                        const totalMessages = (this.generals.length - 1) * (this.generals.length - 2);
-                        
-                        this.generals.forEach((sender, senderIndex) => {
-                            if (senderIndex === 0) return;
-                            
-                            this.generals.forEach((receiver, receiverIndex) => {
-                                if (receiverIndex === 0 || receiverIndex === senderIndex) return;
-                                
-                                let orderToSend = sender.receivedOrders[0] ? sender.receivedOrders[0].order : this.commanderOrder;
-                                
-                                if (!sender.isLoyal) {
-                                    orderToSend = Math.random() > 0.5 ? 'ATTACK' : 'RETREAT';
-                                }
-                                
-                                this.sendMessage(senderIndex, receiverIndex, orderToSend, () => {
-                                    receiver.receivedOrders.push({
-                                        from: senderIndex,
-                                        order: orderToSend,
-                                        round: this.round
-                                    });
-                                    
-                                    messagesSent++;
-                                    
-                                    if (messagesSent === totalMessages) {
-                                        this.finalizeOralSimulation();
-                                    }
-                                });
-                            });
-                        });
-                    }, 2000);
-                }, 1000);
-            }
-            
-            simulateSignedMessages() {
-                this.round++;
-                this.updateRoundIndicator('Round ' + this.round + ': Commander sending signed orders');
-                
-                const commander = this.generals[0];
-                
-                setTimeout(() => {
-                    this.generals.forEach((general, index) => {
-                        if (index === 0) return;
-                        
-                        let order = this.commanderOrder;
-                        
-                        if (!commander.isLoyal) {
-                            order = Math.random() > 0.5 ? 'ATTACK' : 'RETREAT';
-                        }
-                        
-                        this.sendMessage(0, index, order + ':SIGNED', () => {
-                            general.receivedOrders.push({
-                                from: 0,
-                                order: order,
-                                round: this.round,
-                                signed: true,
-                                signatureChain: [0]
-                            });
-                        });
-                    });
-                    
-                    setTimeout(() => {
-                        this.round++;
-                        this.updateRoundIndicator('Round ' + this.round + ': Lieutenants exchanging signed orders');
-                        
-                        let messagesSent = 0;
-                        const totalMessages = (this.generals.length - 1) * (this.generals.length - 2);
-                        
-                        this.generals.forEach((sender, senderIndex) => {
-                            if (senderIndex === 0) return;
-                            
-                            this.generals.forEach((receiver, receiverIndex) => {
-                                if (receiverIndex === 0 || receiverIndex === senderIndex) return;
-                                
-                                const validOrders = sender.receivedOrders.filter(order => order.signed);
-                                
-                                if (validOrders.length > 0) {
-                                    const orderToForward = validOrders[0];
-                                    
-                                    if (sender.isLoyal) {
-                                        this.sendMessage(senderIndex, receiverIndex, 
-                                            orderToForward.order + ':SIGNED:' + orderToForward.signatureChain.join(','), 
-                                            () => {
-                                                receiver.receivedOrders.push({
-                                                    from: senderIndex,
-                                                    order: orderToForward.order,
-                                                    round: this.round,
-                                                    signed: true,
-                                                    signatureChain: [...orderToForward.signatureChain, senderIndex]
-                                                });
-                                                
-                                                messagesSent++;
-                                                
-                                                if (messagesSent === totalMessages) {
-                                                    this.finalizeSignedSimulation();
-                                                }
-                                            });
-                                    } else {
-                                        let fakeOrder = orderToForward.order === 'ATTACK' ? 'RETREAT' : 'ATTACK';
-                                        this.sendMessage(senderIndex, receiverIndex, 
-                                            fakeOrder + ':SIGNED:' + orderToForward.signatureChain.join(','), 
-                                            () => {
-                                                receiver.receivedOrders.push({
-                                                    from: senderIndex,
-                                                    order: fakeOrder,
-                                                    round: this.round,
-                                                    signed: true,
-                                                    signatureChain: [...orderToForward.signatureChain, senderIndex]
-                                                });
-                                                
-                                                messagesSent++;
-                                                
-                                                if (messagesSent === totalMessages) {
-                                                    this.finalizeSignedSimulation();
-                                                }
-                                            });
-                                    }
-                                } else {
-                                    messagesSent++;
-                                    
-                                    if (messagesSent === totalMessages) {
-                                        this.finalizeSignedSimulation();
-                                    }
-                                }
-                            });
-                        });
-                    }, 2000);
-                }, 1000);
-            }
-            
-            finalizeOralSimulation() {
-                setTimeout(() => {
-                    this.addLogEntry('All messages exchanged. Determining consensus...');
-                    
-                    const loyalGenerals = this.generals.filter(g => g.isLoyal && !g.isCommander);
-                    let consensusAchieved = true;
-                    
-                    loyalGenerals.forEach(general => {
-                        const attackCount = general.receivedOrders.filter(order => order.order === 'ATTACK').length;
-                        const retreatCount = general.receivedOrders.filter(order => order.order === 'RETREAT').length;
-                        
-                        general.finalDecision = attackCount > retreatCount ? 'ATTACK' : 'RETREAT';
-                        
-                        this.addLogEntry('General ' + general.id + ' decides: ' + general.finalDecision + 
-                            ' (ATTACK: ' + attackCount + ', RETREAT: ' + retreatCount + ')');
-                    });
-                    
-                    const firstDecision = loyalGenerals[0].finalDecision;
-                    
-                    for (let i = 1; i < loyalGenerals.length; i++) {
-                        if (loyalGenerals[i].finalDecision !== firstDecision) {
-                            consensusAchieved = false;
-                            break;
-                        }
-                    }
-                    
-                    if (consensusAchieved) {
-                        this.addLogEntry('CONSENSUS ACHIEVED: All loyal generals agree on ' + firstDecision, 'success');
-                        
-                        if (this.generals[0].isLoyal && firstDecision !== this.commanderOrder) {
-                            this.addLogEntry('VALIDITY FAILED: Loyal commander ordered ' + this.commanderOrder + 
-                                ' but generals decided ' + firstDecision, 'failure');
-                        } else {
-                            this.addLogEntry('VALIDITY MAINTAINED: Commander order matches consensus', 'success');
-                        }
-                    } else {
-                        this.addLogEntry('CONSENSUS FAILED: Loyal generals disagree on orders', 'failure');
-                    }
-                    
-                    this.isRunning = false;
-                }, 1000);
-            }
-            
-            finalizeSignedSimulation() {
-                setTimeout(() => {
-                    this.addLogEntry('All signed messages exchanged. Determining consensus...');
-                    
-                    const loyalGenerals = this.generals.filter(g => g.isLoyal && !g.isCommander);
-                    let consensusAchieved = true;
-                    
-                    loyalGenerals.forEach(general => {
-                        const validOrders = general.receivedOrders.filter(order => 
-                            order.signed && order.signatureChain && order.signatureChain.length > 0);
-                        
-                        if (validOrders.length > 0) {
-                            const commanderOrders = validOrders.filter(order => order.signatureChain[0] === 0);
-                            
-                            if (commanderOrders.length > 0) {
-                                const attackOrders = commanderOrders.filter(order => order.order === 'ATTACK');
-                                const retreatOrders = commanderOrders.filter(order => order.order === 'RETREAT');
-                                
-                                if (attackOrders.length > 0 && retreatOrders.length > 0) {
-                                    this.addLogEntry('General ' + general.id + ' detected traitor commander! Defaulting to RETREAT');
-                                    general.finalDecision = 'RETREAT';
-                                } else {
-                                    general.finalDecision = commanderOrders[0].order;
-                                    this.addLogEntry('General ' + general.id + ' follows commander order: ' + general.finalDecision);
-                                }
-                            } else {
-                                this.addLogEntry('General ' + general.id + ' has no valid commander orders. Defaulting to RETREAT');
-                                general.finalDecision = 'RETREAT';
-                            }
-                        } else {
-                            this.addLogEntry('General ' + general.id + ' has no valid orders. Defaulting to RETREAT');
-                            general.finalDecision = 'RETREAT';
-                        }
-                    });
-                    
-                    const firstDecision = loyalGenerals[0].finalDecision;
-                    
-                    for (let i = 1; i < loyalGenerals.length; i++) {
-                        if (loyalGenerals[i].finalDecision !== firstDecision) {
-                            consensusAchieved = false;
-                            break;
-                        }
-                    }
-                    
-                    if (consensusAchieved) {
-                        this.addLogEntry('CONSENSUS ACHIEVED: All loyal generals agree on ' + firstDecision, 'success');
-                        
-                        if (this.generals[0].isLoyal && firstDecision !== this.commanderOrder) {
-                            this.addLogEntry('VALIDITY FAILED: Loyal commander ordered ' + this.commanderOrder + 
-                                ' but generals decided ' + firstDecision, 'failure');
-                        } else {
-                            this.addLogEntry('VALIDITY MAINTAINED: Commander order matches consensus', 'success');
-                        }
-                    } else {
-                        this.addLogEntry('CONSENSUS FAILED: Loyal generals disagree on orders', 'failure');
-                    }
-                    
-                    this.isRunning = false;
-                }, 1000);
-            }
-            
-            sendMessage(from, to, message, callback) {
-                const fromElement = document.getElementById('general-' + from);
-                const toElement = document.getElementById('general-' + to);
-                
-                if (!fromElement || !toElement) return;
-                
-                const fromRect = fromElement.getBoundingClientRect();
-                const toRect = toElement.getBoundingClientRect();
-                const simulationArea = document.getElementById('simulationArea');
-                const simulationRect = simulationArea.getBoundingClientRect();
-                
-                const fromX = fromRect.left + fromRect.width/2 - simulationRect.left;
-                const fromY = fromRect.top + fromRect.height/2 - simulationRect.top;
-                const toX = toRect.left + toRect.width/2 - simulationRect.left;
-                const toY = toRect.top + toRect.height/2 - simulationRect.top;
-                
-                const messageElement = document.createElement('div');
-                messageElement.className = 'message';
-                messageElement.textContent = message.includes('ATTACK') ? 'A' : 'R';
-                messageElement.style.left = (fromX - 15) + 'px';
-                messageElement.style.top = (fromY - 15) + 'px';
-                simulationArea.appendChild(messageElement);
-                
-                const svgNS = "http://www.w3.org/2000/svg";
-                const path = document.createElementNS(svgNS, "path");
-                path.setAttribute("d", `M ${fromX} ${fromY} L ${toX} ${toY}`);
-                path.classList.add("message-path");
-                simulationArea.appendChild(path);
-                
-                this.addLogEntry(`General ${from} → General ${to}: ${message}`);
-                
-                setTimeout(() => {
-                    messageElement.style.transition = 'all 1s ease-in-out';
-                    messageElement.style.left = (toX - 15) + 'px';
-                    messageElement.style.top = (toY - 15) + 'px';
-                    
-                    setTimeout(() => {
-                        simulationArea.removeChild(messageElement);
-                        simulationArea.removeChild(path);
-                        callback();
-                    }, 1000);
-                }, 500);
-            }
-            
-            addLogEntry(message, type = '') {
-                const logContainer = document.getElementById('logContainer');
-                const logEntry = document.createElement('div');
-                logEntry.className = 'log-entry';
-                
-                if (type === 'success') {
-                    logEntry.classList.add('success');
-                } else if (type === 'failure') {
-                    logEntry.classList.add('failure');
-                }
-                
-                logEntry.textContent = message;
-                logContainer.appendChild(logEntry);
-                logContainer.scrollTop = logContainer.scrollHeight;
-                
-                this.logEntries.push(message);
-            }
-            
-            updateRoundIndicator(text) {
-                document.getElementById('roundIndicator').textContent = text;
-            }
-            
-            resetSimulation() {
-                this.generals = [];
-                this.traitors = [];
-                this.round = 0;
-                this.logEntries = [];
-                this.isRunning = false;
-                
-                document.getElementById('simulationArea').innerHTML = '';
-                document.getElementById('logContainer').innerHTML = '';
-                document.getElementById('consensusResult').innerHTML = '';
-                document.getElementById('roundIndicator').textContent = 'Setup Complete';
-                
-                this.addLogEntry('Simulation reset');
-            }
-        }
-        
-        document.addEventListener('DOMContentLoaded', () => {
-            new ByzantineGeneralsSimulation();
-        });
-    </script>
+<main>
+<section id="siege" class="marble">
+  <div class="wrap split">
+    <div>
+      <h2>Who do you believe?</h2>
+      <p>You are one of three generals. Belisarius commands. You and Narses, his lieutenants, compare notes to make sure he told you both the same thing.</p>
+      <ul class="letters" id="letters"></ul>
+      <p>One of them is a traitor. Whoever ends up attacking alone is slaughtered.</p>
+      <div class="row" id="accuse">
+        <button class="btn" data-who="0">Belisarius is lying</button>
+        <button class="btn" data-who="1">Narses is lying</button>
+      </div>
+    </div>
+    <div id="siegeFig" class="gold"></div>
+  </div>
+  <div class="wrap" id="worlds" hidden aria-live="polite">
+    <h3 id="worldsTitle" tabindex="-1"></h3>
+    <div class="pair" id="worldsFig"></div>
+    <p class="lead">Look only at the two thick arrows pointing at you. They are identical in both worlds, so no amount of cleverness can tell you which one you are in. <strong>With three generals, one traitor is enough to make agreement impossible.</strong></p>
+    <a class="btn" href="#traitor">Now switch sides</a>
+  </div>
+</section>
+
+<section id="traitor" class="porphyry">
+  <div class="wrap split">
+    <div>
+      <h2>Now you are the traitor</h2>
+      <p>Belisarius wants to attack. Choose every message you send and make the loyal generals act differently. They all know the rule: follow the majority of what you hear, and if it is a tie, retreat.</p>
+      <div class="opts">
+        <fieldset><legend>The army</legend><div class="seg" id="tN"><button data-v="3">3 generals</button><button data-v="4">4 generals</button></div></fieldset>
+        <fieldset><legend>You are</legend><div class="seg" id="tRole"><button data-v="1">A lieutenant</button><button data-v="0">The commander</button></div></fieldset>
+      </div>
+      <div id="orders"></div>
+      <div id="tResult" aria-live="polite"></div>
+      <div id="tally"></div>
+    </div>
+    <div id="traitorFig" class="gold"></div>
+  </div>
+</section>
+
+<section id="seals" class="marble">
+  <div class="wrap">
+    <h2>Or stop trusting voices and check seals</h2>
+    <p class="lead">Give every general a seal that cannot be forged, and make them pass on the original letter instead of their word for it. Three generals are suddenly enough, because a lie now leaves evidence.</p>
+    <div class="pair">
+      <figure><div class="gold" id="sealA"></div><figcaption><strong>A lying lieutenant is caught.</strong> Narses claims the order was to retreat, but cannot show it under Belisarius’s seal. You ignore him and attack with your commander.</figcaption></figure>
+      <figure><div class="gold" id="sealB"></div><figcaption><strong>A lying commander convicts himself.</strong> You and Narses swap letters and both hold two opposite orders under the same seal. You both apply the same rule and retreat together.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="war-room" class="field">
+  <div class="wrap">
+    <h2>The war room</h2>
+    <p class="lead">Command up to ten generals with the real algorithms. Select any general to turn them traitor or loyal, then watch the messengers ride.</p>
+    <div class="presets" id="presets" role="group" aria-label="Scenarios"></div>
+    <div class="room">
+      <form id="controls">
+        <label for="cN">Generals <output id="oN"></output></label>
+        <input type="range" id="cN" min="3" max="10">
+        <fieldset><legend>Commander’s order</legend><div class="seg" id="cOrder"><button type="button" data-v="A">Attack</button><button type="button" data-v="R">Retreat</button></div></fieldset>
+        <fieldset><legend>Messages</legend><div class="seg" id="cProtocol"><button type="button" data-v="oral">Oral</button><button type="button" data-v="signed">Sealed</button></div></fieldset>
+        <label for="cRounds">Rounds of messengers</label>
+        <select id="cRounds"></select>
+        <label for="cStrategy">How the traitors behave</label>
+        <select id="cStrategy">
+          <option value="worst">Search for the worst attack</option>
+          <option value="split">Tell each half a different story</option>
+          <option value="liar">Always reverse the message</option>
+          <option value="random">Lie at random</option>
+        </select>
+        <button type="button" class="plain" id="reroll" hidden>Roll new lies</button>
+        <button type="button" class="plain" id="share">Copy link to this war</button>
+      </form>
+      <div class="stage">
+        <svg id="scene" class="gold" role="group" aria-label="Generals around the besieged city"></svg>
+        <div class="transport">
+          <button class="btn" id="play">Play</button>
+          <button class="plain" id="step">Next round</button>
+          <button class="plain" id="restart">Restart</button>
+          <label class="speed" for="speed">Speed <select id="speed"><option value="0.5">Half</option><option value="1" selected>Normal</option><option value="2.5">Fast</option></select></label>
+        </div>
+        <ol id="track"></ol>
+      </div>
+      <div id="verdict" aria-live="polite"></div>
+    </div>
+    <div class="evidence">
+      <h3>What each general heard</h3>
+      <p id="ledgerNote"></p>
+      <div class="scroll"><table id="ledger"></table></div>
+      <details id="logBox"><summary id="logHead"></summary><ol id="log"></ol></details>
+    </div>
+  </div>
+</section>
+
+<section id="frontier" class="porphyry">
+  <div class="wrap">
+    <h2>More than two thirds must be loyal</h2>
+    <p class="lead">Your browser just attacked every army size below, with the traitors in different posts and under both orders. Select a square to replay that war.</p>
+    <div class="seg" id="fProtocol"><button data-v="oral">Oral messages</button><button data-v="signed">Sealed messages</button></div>
+    <div id="grid" role="group" aria-label="Results by number of generals and traitors"></div>
+    <p id="gridNote" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="today" class="marble">
+  <div class="wrap">
+    <h2>The generals are computers</h2>
+    <p class="lead">A crashed machine goes quiet. A Byzantine one keeps talking and tells different peers different things, because of a bug, a bad sensor, a flipped bit or an attacker.</p>
+    <div class="cases">
+      <article><h3>Aircraft</h3><p>The question grew out of SIFT, a flight-control computer that SRI built for NASA in the 1970s. Its processors had to agree on sensor readings even if one of them misbehaved.</p></article>
+      <article><h3>Cloud storage</h3><p>On 20 July 2008 Amazon S3 went down for about eight hours. Single flipped bits left internal status messages readable but wrong, and servers gossiped them to each other.</p><a href="https://www.allthingsdistributed.com/2008/07/root_cause.html">Amazon’s root cause note</a></article>
+      <article><h3>Blockchains</h3><p>CometBFT, the consensus engine used by Cosmos chains, stays safe while less than a third of voting power is Byzantine. It is the same line you just saw in the grid.</p><a href="https://docs.cosmos.network/cometbft/next/spec/consensus/Byzantine-Consensus-Algorithm.md">CometBFT specification</a></article>
+    </div>
+    <div class="rules">
+      <div><b>n ≥ 3t + 1</b><p>Generals needed to survive t traitors with oral messages.</p></div>
+      <div><b>t + 1</b><p>Rounds of messengers needed, with or without seals.</p></div>
+      <div><b>n ≥ t + 2</b><p>Generals needed with sealed messages. Any fewer and there is nobody left to agree with.</p></div>
+    </div>
+    <p>These models assume that every message arrives, that silence is noticed, and that the receiver knows who sent it. Real networks break those assumptions, which is why practical protocols add timeouts and quorums.</p>
+  </div>
+</section>
+</main>
+
+<footer class="porphyry">
+  <div class="wrap">
+    <p>Based on Leslie Lamport, Robert Shostak and Marshall Pease, <a href="https://lamport.azurewebsites.net/pubs/byz.pdf">“The Byzantine Generals Problem”</a>, 1982. The generals are named after real commanders of the Eastern Roman Empire. Their treachery here is fictional.</p>
+    <p><a href="https://github.com/akadirsanli/Byzantine-Generals-Problem-Simulation">Source code on GitHub</a></p>
+  </div>
+</footer>
+<script src="js/engine.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/mosaic.js"></script>
+<script src="js/story.js"></script>
+<script src="js/warroom.js"></script>
 </body>
 </html>
