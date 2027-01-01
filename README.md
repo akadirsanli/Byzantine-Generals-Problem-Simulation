@@ -16,6 +16,8 @@ An interactive guide to the problem at the heart of distributed consensus: how c
 
 Any war can be shared as a link.
 
+The score is synthesised live in the browser: a chant over a drone that turns to war drums and hoofbeats while the messengers ride. It starts with your first click, and the button in the corner turns it off. The cursor follows the scene too, from a torch over the mosaic to a dagger over a loyal general.
+
 ## The results it demonstrates
 
 | | Oral messages, OM(m) | Signed messages, SM(m) |
@@ -52,6 +54,7 @@ The tests cover message counts, all plans of a single traitor against four gener
 | `js/engine.js` | The OM(m) and SM(m) algorithms, traitor strategies and attack search. No DOM. |
 | `js/draw.js` | SVG generals, order tokens and diagrams |
 | `js/mosaic.js` | Turns an SVG scene into the mosaic on a canvas |
+| `js/sound.js` | The live score and sound effects, without audio files |
 | `js/story.js` | The guided chapters |
 | `js/warroom.js` | The simulator and the boundary map |
 

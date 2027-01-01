@@ -47,7 +47,7 @@
     svg.innerHTML = `<g transform="translate(${w / 2} ${h / 2}) scale(${Math.min(1.25, w / 480)})">${city()}</g><g id="trails" fill="none"></g>
       ${place.map((p, i) => {
         const bad = war.traitors.includes(i);
-        return `<g class="gen" data-i="${i}" role="button" tabindex="0" aria-pressed="${bad}" aria-label="${NAMES[i]}${i ? '' : ', commander'}, ${bad ? 'traitor' : 'loyal'}. Switch side."><circle class="hit" cx="${p.x}" cy="${p.y}" r="${33 * s}"/>${bust(i, { ...p, traitor: bad })}
+        return `<g class="gen ${bad ? 'bad' : ''}" data-i="${i}" role="button" tabindex="0" aria-pressed="${bad}" aria-label="${NAMES[i]}${i ? '' : ', commander'}, ${bad ? 'traitor' : 'loyal'}. Switch side."><circle class="hit" cx="${p.x}" cy="${p.y}" r="${33 * s}"/>${bust(i, { ...p, traitor: bad })}
           <text x="${p.x}" y="${p.y + 42 * s + 15}" text-anchor="middle" font-size="${w < 500 ? 13 : 15}" font-weight="700" stroke="#f6d77c" stroke-width="4" paint-order="stroke">${NAMES[i]}</text></g>`;
       }).join('')}<g id="riders" pointer-events="none"></g>`;
     shownPhase = -1;
@@ -225,6 +225,7 @@
   function refresh() {
     paint();
     track();
+    Sound.mood(!playing ? 'calm' : clock < run.cfg.rounds ? 'ride' : 'march');
     const key = `${Math.floor(clock)}|${clock > 0}|${clock >= end()}`;
     if (key !== readKey) {
       readKey = key;
@@ -233,13 +234,26 @@
     }
   }
 
+  /** Sound the turning points crossed since the previous frame. */
+  function announce(before) {
+    const rounds = run.cfg.rounds;
+    if (clock >= end()) {
+      const loyal = place.findIndex((_, i) => i && !war.traitors.includes(i));
+      Sound.cue(!run.ok ? 'ruin' : run.decisions[loyal] === 'A' ? 'victory' : 'withdraw');
+    } else if (before === 0 || Math.floor(clock) > Math.floor(before)) {
+      if (playing) Sound.cue(Math.floor(clock) < rounds ? 'round' : 'march');
+    }
+  }
+
   function frame(now) {
     if (!playing) return;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    const before = clock;
     clock = calm.matches ? goal : Math.min(goal, clock + (dt * +$('speed').value) / 2.4);
     if (clock >= goal) playing = false;
     refresh();
+    announce(before);
     if (playing) requestAnimationFrame(frame);
   }
 
@@ -305,6 +319,7 @@
       $('verdict').innerHTML = `<strong>That is enough traitors</strong><p>${war.traitors.length >= MAX_TRAITORS ? `The war room allows up to ${MAX_TRAITORS}.` : 'At least two loyal generals must remain, or there is nobody left to agree.'} Turn one loyal first.</p>`;
       return;
     }
+    Sound.cue(bad ? 'pardon' : 'betray');
     set({ traitors: bad ? war.traitors.filter((x) => x !== i) : [...war.traitors, i] });
     document.querySelector(`.gen[data-i="${i}"]`).focus({ preventScroll: true });
   }
